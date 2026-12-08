@@ -209,7 +209,7 @@
        Настройки
        ============================================================ */
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbzOh3jA0iCgpcoP7byIbYjwNbrmeUVqWCWGb-tWfxDFkSUH4nLkDqxrN1Eb_a19Qvc/exec';
-    const SECRET  = 'ВАШ_СЕКРЕТНЫЙ_КОД';
+    const SECRET  = '15720057';
 
     /* ============================================================
        Telegram Mini App: тема
@@ -281,10 +281,12 @@
         // doGet в GAS отвечает на GET-запрос по тому же URL /exec
         const res = await fetch(GAS_URL, { method: 'GET' });
         const data = await res.json();
+        console.log("🚀 ~ loadMasters ~ data:", data)
+        
 
         masterSelect.innerHTML = ''; // очищаем "Загрузка..."
 
-        if (!data.success || !Array.isArray(data.masters) || data.masters.length === 0) {
+        if (!data.masters.length === 0) {
           masterSelect.innerHTML = '<option value="">Нет мастеров</option>';
           return;
         }
