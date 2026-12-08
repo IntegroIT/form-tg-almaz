@@ -64,7 +64,8 @@
       padding-left: 2px;
     }
 
-    input {
+    /* Общие стили для input и select */
+    input, select {
       width: 100%;
       padding: 12px 14px;
       font-size: 16px;
@@ -81,9 +82,22 @@
 
     input::placeholder { color: var(--hint); }
 
-    input:focus {
+    input:focus, select:focus {
       border-color: var(--button);
       box-shadow: 0 0 0 3px rgba(36, 129, 204, 0.15);
+    }
+
+    /* Стрелка для select (кастомная, т.к. appearance: none) */
+    select {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23707579' d='M6 8L0 0h12z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    body.dark select {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238e9caa' d='M6 8L0 0h12z'/></svg>");
     }
 
     input[type="file"] {
@@ -161,7 +175,9 @@
     </div>
     <div class="form-group">
       <label>Мастер</label>
-      <input type="text" name="master" placeholder="К.Татьяна" autocomplete="off">
+      <select name="master" id="masterSelect">
+        <option value="">Загрузка...</option>
+      </select>
     </div>
     <div class="form-group">
       <label>Чек</label>
@@ -237,6 +253,7 @@
     const form = document.getElementById('recordForm');
     const status = document.getElementById('status');
     const submitBtn = document.getElementById('submitBtn');
+    const masterSelect = document.getElementById('masterSelect');
 
     /* ============================================================
        Дата и время по умолчанию — текущие
@@ -244,13 +261,11 @@
     function setDefaultDateTime() {
       const now = new Date();
 
-      // Дата: ДД.ММ.ГГГГ
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yyyy = now.getFullYear();
       form.querySelector('input[name="date"]').value = `${dd}.${mm}.${yyyy}`;
 
-      // Время: ЧЧ:ММ
       const hh = String(now.getHours()).padStart(2, '0');
       const min = String(now.getMinutes()).padStart(2, '0');
       form.querySelector('input[name="time"]').value = `${hh}:${min}`;
@@ -258,6 +273,49 @@
 
     setDefaultDateTime();
 
+    /* ============================================================
+       Загрузка списка мастеров из Google Таблицы
+       ============================================================ */
+    async function loadMasters() {
+      try {
+        // doGet в GAS отвечает на GET-запрос по тому же URL /exec
+        const res = await fetch(GAS_URL, { method: 'GET' });
+        const data = await res.json();
+
+        masterSelect.innerHTML = ''; // очищаем "Загрузка..."
+
+        if (!data.success || !Array.isArray(data.masters) || data.masters.length === 0) {
+          masterSelect.innerHTML = '<option value="">Нет мастеров</option>';
+          return;
+        }
+
+        // Плейсхолдер
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '— Выберите мастера —';
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        masterSelect.appendChild(placeholder);
+
+        // Имена
+        data.masters.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          masterSelect.appendChild(opt);
+        });
+
+      } catch (err) {
+        masterSelect.innerHTML = '<option value="">Ошибка загрузки</option>';
+        console.error('Не удалось загрузить мастеров:', err);
+      }
+    }
+
+    loadMasters();
+
+    /* ============================================================
+       Отправка формы
+       ============================================================ */
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -281,6 +339,14 @@
           if (key !== 'file') payload[key] = value;
         }
 
+        // Проверка, что мастер выбран
+        if (!payload.master) {
+          status.textContent = 'Пожалуйста, выберите мастера.';
+          status.className = 'error';
+          submitBtn.disabled = false;
+          return;
+        }
+
         const fileInput = form.querySelector('input[name="file"]');
         if (fileInput.files.length > 0) {
           const file = fileInput.files[0];
@@ -299,7 +365,8 @@
         status.textContent = '✅ Запись отправлена! Проверьте таблицу.';
         status.className = 'success';
         form.reset();
-        setDefaultDateTime(); // после сброса снова подставляем текущие дату и время
+        setDefaultDateTime();
+        loadMasters(); // снова подгружаем список (на случай, если он изменился)
       } catch (err) {
         status.textContent = 'Ошибка сети: ' + err.message;
         status.className = 'error';
