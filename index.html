@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <title>Новая запись</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f1f1f1;
+      --text: #000000;
+      --text-secondary: #707579;
+      --hint: #a0a0a0;
+      --button: #2481cc;
+      --button-text: #ffffff;
+      --border: #e0e0e0;
+      --success: #2ecc71;
+      --error: #e74c3c;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    body.dark {
+      --bg: #17212b;
+      --bg-secondary: #232e3c;
+      --text: #ffffff;
+      --text-secondary: #8e9caa;
+      --hint: #5a6b7a;
+      --button: #5288c1;
+      --button-text: #ffffff;
+      --border: #2d3947;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 32px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 20px;
+      letter-spacing: -0.3px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input::placeholder { color: var(--hint); }
+
+    input:focus {
+      border-color: var(--button);
+      box-shadow: 0 0 0 3px rgba(36, 129, 204, 0.15);
+    }
+
+    input[type="file"] {
+      padding: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--button);
+      color: var(--button-text);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-right: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover { opacity: 0.85; }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--button-text);
+      background: var(--button);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #status {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      min-height: 20px;
+      transition: color 0.2s ease;
+    }
+
+    #status.success { color: var(--success); }
+    #status.error { color: var(--error); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    form { animation: fadeIn 0.3s ease; }
+  </style>
+</head>
+<body>
+
+  <h2>Новая запись</h2>
+
+  <form id="recordForm">
+    <div class="form-group">
+      <label>Дата</label>
+      <input type="text" name="date" placeholder="07.11.2026" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Время</label>
+      <input type="text" name="time" placeholder="10:41" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Мастер</label>
+      <input type="text" name="master" placeholder="К.Татьяна" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Чек</label>
+      <input type="text" name="checkNum" placeholder="4653" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Сумма</label>
+      <input type="number" step="0.01" name="amount" placeholder="2150" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>%</label>
+      <input type="number" step="0.01" name="percent" placeholder="0.5" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>з/п</label>
+      <input type="number" step="0.01" name="salary" placeholder="967.5" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Изображение (чека)</label>
+      <input type="file" name="file" accept="image/*">
+    </div>
+    <button type="submit" id="submitBtn">Отправить</button>
+  </form>
+
+  <div id="status"></div>
+
+  <script>
+    /* ============================================================
+       Настройки
+       ============================================================ */
+    const GAS_URL = 'https://script.google.com/macros/s/ВАШ_ID/exec';
+    const SECRET  = 'ВАШ_СЕКРЕТНЫЙ_КОД';
+
+    /* ============================================================
+       Telegram Mini App: тема
+       ============================================================ */
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    function applyTelegramTheme() {
+      const theme = tg.themeParams || {};
+      const root = document.documentElement;
+      const isDark = tg.colorScheme === 'dark';
+
+      document.body.classList.toggle('dark', isDark);
+
+      const map = {
+        '--bg':             theme.bg_color,
+        '--bg-secondary':   theme.secondary_bg_color,
+        '--text':           theme.text_color,
+        '--text-secondary': theme.subtitle_text_color || theme.hint_color,
+        '--hint':           theme.hint_color,
+        '--button':         theme.button_color,
+        '--button-text':    theme.button_text_color,
+        '--border':         theme.section_separator_color || theme.hint_color,
+      };
+
+      for (const [cssVar, value] of Object.entries(map)) {
+        if (value) root.style.setProperty(cssVar, value);
+      }
+
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && theme.bg_color) meta.setAttribute('content', theme.bg_color);
+    }
+
+    applyTelegramTheme();
+    tg.onEvent('themeChanged', applyTelegramTheme);
+
+    /* ============================================================
+       Дата по умолчанию — сегодняшняя (ДД.ММ.ГГГГ)
+       ============================================================ */
+    function setTodayDate() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      form.querySelector('input[name="date"]').value = `${dd}.${mm}.${yyyy}`;
+    }
+
+    /* ============================================================
+       Форма
+       ============================================================ */
+    const form = document.getElementById('recordForm');
+    const status = document.getElementById('status');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Заполняем дату сразу при загрузке
+    setTodayDate();
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      status.textContent = 'Отправка...';
+      status.className = '';
+
+      try {
+        const formData = new FormData(form);
+        const payload = { secret: SECRET };
+
+        for (const [key, value] of formData.entries()) {
+          if (key !== 'file') payload[key] = value;
+        }
+
+        const fileInput = form.querySelector('input[name="file"]');
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          payload.fileBase64 = await fileToBase64(file);
+          payload.fileName = file.name;
+          payload.fileMime = file.type;
+        }
+
+        await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        status.textContent = '✅ Запись отправлена! Проверьте таблицу.';
+        status.className = 'success';
+        form.reset();
+        setTodayDate(); // после сброса снова подставляем сегодняшнюю дату
+      } catch (err) {
+        status.textContent = 'Ошибка сети: ' + err.message;
+        status.className = 'error';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
